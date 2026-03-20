@@ -1,0 +1,131 @@
+REPORTE DE CLASIFICACIÓN DE SEÑALES DE RADAR 2
+===========================================
+
+1. INTRODUCCIÓN
+--------------
+Este proyecto implementa un sistema de clasificación de señales de radar utilizando transformadas wavelet Frequency B-Spline de orden 4 y redes neuronales profundas. El objetivo principal es clasificar diferentes tipos de señales de radar con alta precisión, enfocándose en la extracción y análisis de coeficientes wavelet.
+
+2. IMPLEMENTACIÓN
+----------------
+2.1 Preprocesamiento de Datos
+- Dataset utilizado: RadComOta2.45GHz.hdf5
+- Porcentaje de datos utilizados: 31.7%
+- Muestras por clase: 25,677
+- Distribución de clases:
+  * AM-DSB_AM radio: 25,677 muestras
+  * AM-SSB_AM radio: 25,677 muestras
+  * ASK_short-range: 25,677 muestras
+  * BPSK_SATCOM: 25,677 muestras
+  * FMCW_Radar Altimeter: 25,677 muestras
+  * PULSED_Air-Ground-MTI: 25,677 muestras
+  * PULSED_Airborne-detection: 25,677 muestras
+  * PULSED_Airborne-range: 25,677 muestras
+  * PULSED_Ground mapping: 25,677 muestras
+
+2.2 Parámetros de la Transformada Wavelet
+- Tipo: Frequency B-Spline (fbsp)
+- Orden (m): 4
+- Frecuencia central (fc): 1.0
+- Ancho de banda (fb): 1.0
+- Nivel de descomposición: 4
+- Escalas utilizadas: 7 escalas (np.arange(1, 8))
+- Dimensión del vector de características: 1,792 coeficientes
+
+2.2.1 Configuración Detallada de la Wavelet
+- Parámetro m (orden): 4
+  * Controla la suavidad de la wavelet
+  * Mayor orden = mayor suavidad
+  * Valor actual: 4 (balance entre suavidad y resolución)
+
+- Parámetro fb (ancho de banda): 0.5
+  * Controla el ancho del filtro en el dominio de la frecuencia
+  * Menor valor = filtro más estrecho
+  * Valor actual: 0.5 (balance entre resolución temporal y frecuencial)
+
+- Parámetro fc (frecuencia central): 1.0
+  * Determina la frecuencia central de la wavelet
+  * Mayor valor = mayor sensibilidad a frecuencias altas
+  * Valor actual: 1.0 (optimizado para señales de radar)
+
+2.3 Arquitectura del Modelo
+- Red neuronal densa con 3 capas:
+  * Capa 1: 128 neuronas + BatchNormalization + Dropout
+  * Capa 2: 64 neuronas + BatchNormalization + Dropout
+  * Capa 3: 9 neuronas (salida)
+- Parámetros totales: 239,113 (934.04 KB)
+- Parámetros entrenables: 238,729 (932.54 KB)
+- Parámetros no entrenables: 384 (1.50 KB)
+
+2.4 Configuración del Entrenamiento
+- Épocas: 30
+- Batch size: 64
+- Optimizador: Adam con learning rate de 5e-4
+- Función de pérdida: Sparse Categorical Crossentropy
+- Métricas: Accuracy
+- Early stopping implementado
+- Class weights aplicados para balancear las clases
+
+3. RESULTADOS
+------------
+3.1 Rendimiento General
+- Precisión en conjunto de prueba: 86.03%
+- Precisión en señales AM:
+  * AM-DSB: 48.24%
+  * AM-SSB: 60.05%
+- Precisión en ASK: 82.68%
+- Recall en señales AM:
+  * AM-DSB: 76.11%
+  * AM-SSB: 39.89%
+- Recall en ASK: 59.01%
+
+3.2 Progreso del Entrenamiento
+Época 1:  67.11% accuracy
+Época 5:  81.75% accuracy
+Época 10: 82.86% accuracy
+Época 20: 83.29% accuracy
+Época 30: 83.87% accuracy
+
+3.3 Análisis de Confusión
+- Mayor confusión entre AM-DSB y AM-SSB
+- Confusión significativa entre AM-SSB y ASK
+- Excelente clasificación de señales PULSED (precisión > 99%)
+
+4. TIEMPOS DE EJECUCIÓN
+----------------------
+- Tiempo total de ejecución: 1,442.48 segundos (24.04 minutos)
+- Tiempo de entrenamiento: 96.44 segundos
+
+5. ARCHIVOS GENERADOS
+--------------------
+- Modelo final: results/models/final_model.h5
+- Resultados de entrenamiento: results/logs/training_results.json
+- Gráficos de distribución: results/plots/train_test_distribution.png
+
+6. CONCLUSIONES
+--------------
+6.1 Logros
+- Precisión general aceptable (86.03%)
+- Excelente rendimiento en señales PULSED
+- Buen balance entre precisión de entrenamiento y validación
+
+6.2 Áreas de Mejora
+- Baja precisión en señales AM-SSB (60.05%)
+- Bajo recall en señales AM-SSB (39.89%)
+- Confusión significativa entre clases AM y ASK
+
+6.3 Recomendaciones
+- Considerar volver a la versión de orden 3 de Frequency B-Spline
+- Investigar características específicas para mejorar la clasificación de señales AM
+- Implementar técnicas de aumento de datos para clases problemáticas
+- Explorar arquitecturas más complejas para mejorar la precisión
+
+7. PRÓXIMOS PASOS
+----------------
+1. Comparación con resultados de Frequency B-Spline orden 3
+2. Análisis detallado de las señales AM mal clasificadas
+3. Implementación de técnicas de aumento de datos
+4. Experimentación con diferentes arquitecturas de red
+5. Optimización de hiperparámetros
+
+===========================================
+Fin del Reporte 
